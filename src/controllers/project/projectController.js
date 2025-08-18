@@ -2,6 +2,7 @@ const mongoose=require('mongoose');
 const mongooseObjectId=mongoose.Types.ObjectId;
 
 const projectModel=require('../../db/project/project');
+const taskModel=require('../../db/task/task');
 const Response=require('../../helper/Response');
 const { payloadType } = require('../../constants/config');
 
@@ -202,4 +203,47 @@ exports.deleteProject=async(req,res)=>{
   } catch (error) {
         return res.status(500).json({ message: "Error deleting project",error: error.message});
   }
+}
+
+exports.getTasksByProjectId=async(req,res)=>{
+    try {
+        const projectId = req.params.id;
+
+        if (!mongooseObjectId.isValid(projectId)) {
+            return res.status(400).json({ message: "Invalid Project ID" });
+        }
+
+        const tasks = await taskModel.getTasksByProjectId(projectId);
+
+        if (!tasks || tasks.length === 0) {
+            return res.status(404).json({ message: "No tasks found for this project" });
+        }
+
+        return res.status(200).json({ message: "Tasks fetched successfully", tasks });
+    } catch (error) {
+        return res.status(500).json({ message: "Error fetching tasks", error: error.message });
+    }
+}
+
+
+exports.createTaskForProject=async(req,res)=>{
+    try {
+        const projectId = req.params.id;
+
+        if (!mongooseObjectId.isValid(projectId)) {
+            return res.status(400).json({ message: "Invalid Project ID" });
+        }
+
+        const { title, description } = req.body;
+
+        if (!title || !description) {
+            return res.status(400).json({ message: "Title and description are required" });
+        }
+
+        const task = await taskModel.createTaskForProject(projectId, { title, description });
+
+        return res.status(201).json({ message: "Task created successfully", task });
+    } catch (error) {
+        return res.status(500).json({ message: "Error creating task", error: error.message });
+    }
 }

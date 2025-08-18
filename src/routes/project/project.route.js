@@ -10,6 +10,8 @@ route.get('/',projectController.getProject);
 route.get('/:id',projectController.getProectById);
 route.put('/:id',projectController.updateProject);
 route.delete('/:id',projectController.deleteProject);
+route.get('/:id/tasks',projectController.getTasksByProjectId);
+route.post('/:id/tasks',projectController.createTaskForProject);
 
 
 
