@@ -64,42 +64,6 @@ exports.getTasksByProject=async(req,res)=>{
 }
 
 
-// exports.updateTask=async(req,res)=>{
-//     try {
-//         if(!Object.keys(req.body).length){
-//             return res.status(404).json({message:"pls provide task Data"})
-//         }
-
-//         console.log("Updating task:", req.body);
-        
-//         console.log("req.userId:", req.userId);
-
-//         const { id } = req.params;
-//         console.log("Task ID:", id);
-
-//         // Ensure task belongs to a project owned by user
-//         const task = await taskModel.findById({_id:id});
-//         console.log("task---",task)
-//         if (!task) {
-//             return res.status(404).json({ message: "Task not found or unauthorized" });
-//         }
-
-//         const { title, description, status, dueDate } = req.body;
-
-//             task.title = title ?? task.title;
-//             task.description = description ?? task.description;
-//             task.status = status ?? task.status;
-//             // task.dueDate = dueDate ?? task.dueDate;
-
-//     await task.save();
-//     res.json(task);
-        
-//     } catch (error) {
-//         res.status(500).json({ message: "Could not update task" });
-        
-//     }
-// }
-
 exports.updateTask = async (req, res) => {
   try {
     // Check if request body has data
@@ -140,20 +104,20 @@ exports.updateTask = async (req, res) => {
 
 
 exports.deleteTask=async(req,res)=>{
-    try {
-        const { id } = req.params;
+  
+  try {
+    const { id } = req.params;
 
-    const task = await taskModel.findById(id).populate("project");
-     console.log("task---",task)
-    if (!task || String(task.project.user) !== req.userId) {
-      return res.status(404).json({ message: "Task not found or unauthorized" });
+     if (!mongooseObjectId(id)) {
+          return res.status(400).json({ message: "Invalid task ID" });
     }
-
-    await task.deleteOne();
-    res.json({ message: "Task deleted" });
-
-    } catch (error) {
-            res.status(500).json({ message: "Could not delete task" });
-
+    const task = await taskModel.findByIdAndDelete({_id:id});
+    if (!task) {
+      return res.status(404).json({ message: "Task not found" });
     }
+    res.json({ message: "Task deleted successfully" });
+  } catch (error) {
+    console.error("Delete task error:", error);
+    res.status(500).json({ message: "Could not delete task" });
+  }
 }
