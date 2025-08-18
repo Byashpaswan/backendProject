@@ -68,6 +68,12 @@ npm start
 
 
 
+RUN SEED:
+
+node src/seed/seed.js
+
+
+
 
 📡 API Endpoints
 🔑 Authentication
