@@ -108,10 +108,10 @@ exports.deleteTask=async(req,res)=>{
   try {
     const { id } = req.params;
 
-     if (!mongooseObjectId(id)) {
+     if (!mongooseObjectId.isValid(id)) {
           return res.status(400).json({ message: "Invalid task ID" });
     }
-    const task = await taskModel.findByIdAndDelete({_id:id});
+    const task = await taskModel.deleteTask({ _id: id });
     if (!task) {
       return res.status(404).json({ message: "Task not found" });
     }

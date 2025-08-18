@@ -22,4 +22,8 @@ task.statics.findById=async function(filter){
     return await this.findOne(filter);
 }
 
+task.statics.deleteTask=async function(filter){
+    return await this.findByIdAndDelete(filter);
+}
+
 module.exports=mongoose.model('task',task);
