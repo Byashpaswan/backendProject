@@ -1,5 +1,5 @@
 
-const mongoose = require("mongoose");
+
 const bcrypt = require("bcrypt");
 const dotenv = require("dotenv");
 const dbConnect=require('../../src/db/connection.')
@@ -27,7 +27,7 @@ const seed = async () => {
       password: hashedPassword,
     });
 
-    console.log("👤 User created:", user.email);
+    console.log("User created:", user.email);
 
     // Create 2 projects
     const projects = await Project.insertMany([
@@ -35,7 +35,7 @@ const seed = async () => {
       { title: "Project Beta", description: "Second demo project", user: user._id },
     ]);
 
-    console.log("📁 Projects created:", projects.map((p) => p.title).join(", "));
+    console.log("Projects created:", projects.map((p) => p.title).join(", "));
 
     // Create 3 tasks for each project
     for (const project of projects) {

@@ -14,7 +14,7 @@ exports.getUser=async(req,res)=>{
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const user = await User.findById(req.userId).select("-password"); // exclude password
+    const user = await User.findById({_id:req.userId});
 
     if (!user) {
       return res.status(404).json({ message: "User not found" });
@@ -60,16 +60,9 @@ exports.register=async(req,res)=>{
     // Create user
     const user = await User.create({ email, password: hashedPassword });
 
-    // Sign JWT
-    const token = signToken(user._id);
-
-    return res.status(201).json({
-      message: "User registered successfully",
-      user: { id: user._id, email: user.email },
-      token,
-    });
+    return res.status(201).json({ message: "User registered successfully",user: { id: user._id, email: user.email },});
   } catch (error) {
-    return res.status(500).json({ message: "Registration failed", error: error.message });
+      return res.status(500).json({ message: "Registration failed", error: error.message });
   }
 }
 
@@ -99,9 +92,9 @@ exports.login=async(req,res)=>{
       return res.status(401).json({ message: "Invalid credentials" });
     }
 
-    console.log("User authent:", user._id);
+    // console.log("User authent:", user._id);
     // Sign JWT
-    // const token = jwt.sign({user._id.toString()}, process.env.JWT_SECRET, {expiresIn:process.env.JWT_EXPIRES_IN})  // 1 day expiration ;
+
     const token = jwt.sign(
       { id: user._id }, 
       process.env.JWT_SECRET,

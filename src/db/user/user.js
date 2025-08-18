@@ -12,5 +12,9 @@ user.statics.findByEmail=async function(  filter){
     return await this.findOne(filter);
 }
 
+user.statics.findById=async function(filter){
+    return await this.findOne(filter)
+}
+
 
 module.exports=mongoose.model('user',user);
